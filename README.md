@@ -1,20 +1,49 @@
 # Beyond a Western Center of Music Information Retrieval
 
-A Bibliometric Analysis of the First 25 Years of ISMIR Authorship.
-
 This repository contains the code and data accompanying our TISMIR paper analyzing 25 years of ISMIR conference proceedings (2000–2024), with a focus on authorship, affiliation, and geographic representation.
 
-- 📄 **Paper:** [Transactions of the International Society for Music Information Retrieval (TISMIR), 8(1), 372–387](https://transactions.ismir.net/articles/10.5334/tismir.265) — DOI: [10.5334/tismir.265](https://doi.org/10.5334/tismir.265)
-- 💾 **Dataset (ISMIR25Meta):** [Stanford Digital Repository](https://doi.org/10.25740/kj305rf9254) — DOI: [10.25740/kj305rf9254](https://doi.org/10.25740/kj305rf9254)
+- **Paper:** [Transactions of the International Society for Music Information Retrieval (TISMIR), 8(1), 372–387](https://transactions.ismir.net/articles/10.5334/tismir.265) — DOI: [10.5334/tismir.265](https://doi.org/10.5334/tismir.265)
+- **Dataset (ISMIR25Meta):** [Stanford Digital Repository](https://doi.org/10.25740/kj305rf9254) — DOI: [10.25740/kj305rf9254](https://doi.org/10.25740/kj305rf9254)
 
-## Citation
+## Installation
 
-If you use this code or dataset, please cite both the paper and the dataset.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+If you plan to re-run the abstract extraction or topic modeling steps, create a `.env` file with your OpenAI API key:
+
+```bash
+echo "OPENAI_API_KEY=your_key_here" > .env
+```
+
+## Usage
+
+Re-scrape proceedings metadata from ISMIR/Zenodo (edit the source to choose which years to scrape):
+
+```bash
+python zenodo_scraper.py
+```
+
+Generate topics from sentence embeddings of titles and abstracts:
+
+```bash
+python topic_papers.py
+```
+
+Reproduce the figures and statistics from the paper:
+
+```bash
+jupyter notebook data_analysis.ipynb
+```
+
 
 ### Paper
 
 ```bibtex
-@article{GomezCanon2025,
+@article{GomezCanon2025TISMIR,
   author  = {G\'omez-Ca\~n\'on, Juan Sebasti\'an and Siavichay, Erick and Cavdir, Doga Buse and Kaneshiro, Blair and Porcaro, Lorenzo},
   title   = {Beyond a {W}estern {C}enter of {M}usic {I}nformation {R}etrieval: {A} {B}ibliometric {A}nalysis of the {F}irst 25 {Y}ears of {ISMIR} {A}uthorship},
   journal = {Transactions of the International Society for Music Information Retrieval},
@@ -74,47 +103,9 @@ Per-conference CSV files are also provided in `data/ismir/`.
 │   └── UN_categorization.csv     # UN regional categorization mapping
 ├── figs/                         # Figures used in the paper
 ├── zenodo_scraper.py             # Scrapes ISMIR/Zenodo metadata
-├── extract_missing_abstracts.py  # Fills in missing abstracts
-├── clean_data.py                 # Cleans and normalizes scraped data
-├── remove_duplicates.py          # Deduplicates author/affiliation entries
 ├── topic_papers.py               # Topic modeling from sentence embeddings
 ├── data_analysis.ipynb           # Main analysis notebook (figures and stats)
-├── app.py                        # Interactive visualization app
 └── requirements.txt
-```
-
-## Installation
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-If you plan to re-run the abstract extraction or topic modeling steps, create a `.env` file with your OpenAI API key:
-
-```bash
-echo "OPENAI_API_KEY=your_key_here" > .env
-```
-
-## Usage
-
-Re-scrape proceedings metadata from ISMIR/Zenodo (edit the source to choose which years to scrape):
-
-```bash
-python zenodo_scraper.py
-```
-
-Generate topics from sentence embeddings of titles and abstracts:
-
-```bash
-python topic_papers.py
-```
-
-Reproduce the figures and statistics from the paper:
-
-```bash
-jupyter notebook data_analysis.ipynb
 ```
 
 ## License
