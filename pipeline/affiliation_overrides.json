@@ -1,0 +1,81 @@
+{
+ "10.5281/zenodo.17811342": {
+  "rename": {
+   "Christof Weiss": "Christof Weiß"
+  }
+ },
+ "10.5281/zenodo.17811552": {
+  "rename": {
+   "Christof Weiss": "Christof Weiß"
+  }
+ },
+ "10.5281/zenodo.17811351": {
+  "rename": {
+   "Fernando Silva": "Fernando Silva-Coira"
+  }
+ },
+ "10.5281/zenodo.17811358": {
+  "rename": {
+   "Gabriel Mesegues-Brocal": "Gabriel Meseguer-Brocal",
+   "Yuexuan KONG": "Yuexuan Kong"
+  }
+ },
+ "10.5281/zenodo.17811446": {
+  "rename": {
+   "Noelia Luna-Barahona": "Noelia Luna"
+  }
+ },
+ "10.5281/zenodo.17811447": {
+  "rename": {
+   "Junichi Yamagish": "Junichi Yamagishi"
+  }
+ },
+ "10.5281/zenodo.17811573": {
+  "rename": {
+   "Victoria Moomijan": "Victoria Moomjian"
+  }
+ },
+ "10.5281/zenodo.17811422": {
+  "rename": {
+   "Peter Van Kranenburg (Utrecht University": "Peter van Kranenburg",
+   "Meertens Institute)": null
+  }
+ },
+ "10.5281/zenodo.25466212": {
+  "affiliation": {
+   "Slim Essid": "Unknown"
+  }
+ },
+ "10.5281/zenodo.17811368": {
+  "affiliation": {
+   "Tom Baker": "University Of Manchester; Sony CSL Paris"
+  }
+ },
+ "10.5281/zenodo.25466311": {
+  "affiliation": {
+   "Shih-Lun Wu": "Massachusetts Institute of Technology",
+   "Dave Carlton": "Hooktheory",
+   "Ryan Miyakawa": "Hooktheory",
+   "Yoon Kim": "Massachusetts Institute of Technology",
+   "Chris Donahue": "Carnegie Mellon",
+   "Cheng-Zhi Anna Huang": "Massachusetts Institute of Technology"
+  }
+ },
+ "10.5281/zenodo.25466347": {
+  "affiliation": {
+   "Rajeev Rajan": "Government Engineering College",
+   "Kevin Benty": "Government Engineering College; Chalmers",
+   "Athul Joe Joseph Palliparambil": "Government Engineering College"
+  }
+ },
+ "10.5281/zenodo.17811400": {
+  "rename": {
+   "Yinghao MA": "Yinghao Ma"
+  }
+ },
+ "10.5281/zenodo.17811556": {
+  "rename": {
+   "biran mcfee": "Brian McFee"
+  }
+ }
+}

@@ -1,0 +1,210 @@
+pattern,name,iso,type
+Max Planck-NYU|MPI-NYU,"Max Planck-NYU Center for Language, Music and Emotion",USA,facility
+(MPI|Max Planck Institute) (for )?Empirical Aesthetics,Max Planck Institute for Empirical Aesthetics,DEU,facility
+(MPI|Max Planck Institute) for Human Cognitive,Max Planck Institute for Human Cognitive and Brain Sciences,DEU,facility
+Leipzig University,Leipzig University,DEU,education
+University of Cambridge,University of Cambridge,GBR,education
+Goldsmiths,"Goldsmiths, University of London",GBR,education
+(New York University|NYU) Abu Dhabi,New York University Abu Dhabi,ARE,education
+NYU Shanghai|New York University Shanghai,New York University Shanghai,CHN,education
+New York University,New York University,USA,education
+Cornell University,Cornell University,USA,education
+University of Michigan,University of Michigan,USA,education
+Carnegie Mellon,Carnegie Mellon University,USA,education
+University of Washington,University of Washington,USA,education
+University of Amsterdam,University of Amsterdam,NLD,education
+Fraunhofer (IIS|Institute for Integrated),Fraunhofer Institute for Integrated Circuits IIS,DEU,facility
+KAIST|Korea Advanced Institute,KAIST,KOR,education
+Sogang University,Sogang University,KOR,education
+Politecnico di Milano,Politecnico di Milano,ITA,education
+University of Galway,University of Galway,IRL,education
+TU Dublin,Technological University Dublin,IRL,education
+Indian Institute of Technology Bombay,Indian Institute of Technology Bombay,IND,education
+"Indian Institute of technology, Kanpur",Indian Institute of Technology Kanpur,IND,education
+National Institute of Advanced Industrial,National Institute of Advanced Industrial Science and Technology (AIST),JPN,facility
+LIT AI Lab|Linz Institute of Technology,"LIT AI Lab, Linz Institute of Technology",AUT,education
+Johannes Kepler University|JKU Linz,Johannes Kepler University Linz,AUT,education
+Deezer Research,Deezer Research,FRA,company
+International Audio Laboratories,International Audio Laboratories Erlangen,DEU,facility
+Sony Europe,Sony Europe B.V.,DEU,company
+Sony Group Corporation,Sony Group Corporation,JPN,company
+Sony (CSL|Computer Science Laboratories)[^0-9]*?Tokyo,Sony Computer Science Laboratories,JPN,company
+Sony (CSL|Computer Science Laboratories),Sony Computer Science Laboratories Paris,FRA,company
+Sony AI,Sony AI,JPN,company
+Saarland University,Saarland University,DEU,education
+University of W.rzburg,University of Würzburg,DEU,education
+Hochschule für Musik Saar,Hochschule für Musik Saar,DEU,education
+Monash University,Monash University,AUS,education
+University of Sussex,University of Sussex,GBR,education
+University of California\W*San Diego|UC San Diego,"University of California, San Diego",USA,education
+"University of California, Santa Cruz","University of California, Santa Cruz",USA,education
+"University of California, Santa Barbara","University of California, Santa Barbara",USA,education
+"University of California, Berkeley","University of California, Berkeley",USA,education
+Universidade da Coru.a,Universidade da Coruña,ESP,education
+INESC TEC,INESC TEC,PRT,facility
+University of Porto|Universidade do Porto,University of Porto,PRT,education
+BMAT,BMAT Licensing S.L.,ESP,company
+"Music Technology Group, Universitat Pompeu Fabra","Music Technology Group, Universitat Pompeu Fabra",ESP,education
+Universitat Pompeu Fabra,Universitat Pompeu Fabra,ESP,education
+Duke University,Duke University,USA,education
+Shanghai Jiao Tong University,Shanghai Jiao Tong University,CHN,education
+DynamiX,DynamiX,Unknown,company
+Chinese University of Hong Kong\W*Shenzhen,"The Chinese University of Hong Kong, Shenzhen",CHN,education
+Chinese University of Hong Kong,The Chinese University of Hong Kong,HKG,education
+Hong Kong University of Science and Technology \(Guangzhou,The Hong Kong University of Science and Technology (Guangzhou),CHN,education
+Beijing Film Academy,Beijing Film Academy,CHN,education
+Tsinghua University,Tsinghua University,CHN,education
+McGill University,McGill University,CAN,education
+CIRMMT,Centre for Interdisciplinary Research in Music Media and Technology (CIRMMT),CAN,facility
+National University of Singapore,National University of Singapore,SGP,education
+Nantes Universit,Nantes Université,FRA,education
+Queen Mary University of London,Queen Mary University of London,GBR,education
+Universal Music Group,Universal Music Group,GBR,company
+Cyanite,Cyanite,DEU,company
+TU Berlin|Technische Universität Berlin,Technische Universität Berlin,DEU,education
+University Of Manchester,University of Manchester,GBR,education
+Univ\. Lille,Université de Lille,FRA,education
+Guitar Social Club,Guitar Social Club,FRA,company
+National Technical University of Athens,National Technical University of Athens,GRC,education
+Athena (Research Center|RC),Athena Research Center,GRC,facility
+Polytechnique F.d.rale de Lausanne|EPFL,École Polytechnique Fédérale de Lausanne,CHE,education
+Anton Bruckner University,Anton Bruckner University,AUT,education
+MBZUAI\)?|Mohamed bin Zayed University[^0-9]*?Intelligence( \(MBZUAI\))?,Mohamed bin Zayed University of Artificial Intelligence,ARE,education
+"LTCI, T.l.com.Paris","LTCI, Télécom Paris, Institut Polytechnique de Paris",FRA,education
+Yamaha Corporation,Yamaha Corporation,JPN,company
+National Taiwan University,National Taiwan University,TWN,education
+Academia Sinica,Academia Sinica,TWN,facility
+University of Southern California,University of Southern California,USA,education
+University of Geneva,University of Geneva,CHE,education
+EleutherAI,EleutherAI,USA,facility
+Northwestern University,Northwestern University,USA,education
+Adobe Research,Adobe Research,USA,company
+Tel Aviv University,Tel Aviv University,ISR,education
+Klangio,Klangio GmbH,DEU,company
+Karlsruhe Institute of Technology,Karlsruhe Institute of Technology,DEU,education
+University of Oslo,University of Oslo,NOR,education
+Utrecht University,Utrecht University,NLD,education
+Georgia Institute of Technology,Georgia Institute of Technology,USA,education
+Sapienza University,Sapienza University of Rome,ITA,education
+J.nk.ping University,Jönköping University,SWE,education
+University of Rochester,University of Rochester,USA,education
+University of Alicante,University of Alicante,ESP,education
+Self-employed|Independent [Rr]esearcher,Independent Researcher,Unknown,Unknown
+Stanford University,Stanford University,USA,education
+Instituto Superior de Ense,Instituto Superior de Enseñanzas Artísticas de la Comunidad Valenciana,ESP,education
+National Institute of Informatics,National Institute of Informatics,JPN,facility
+Vrije Universiteit Brussel,Vrije Universiteit Brussel,BEL,education
+Yousician,Yousician,FIN,company
+Charles University,Charles University,CZE,education
+Meiji University,Meiji University,JPN,education
+University of Tokyo,The University of Tokyo,JPN,education
+Moises|Music ?\.?AI$,Moises Systems Inc.,USA,company
+Aix-Marseille,Aix-Marseille Université,FRA,education
+Foscari University,Ca' Foscari University of Venice,ITA,education
+University of Salamanca,University of Salamanca,ESP,education
+Joint Research Cent,"Joint Research Centre, European Commission",ESP,facility
+MIT Media Lab|MIT Music Tech|MIT CSAIL|Massachusetts Institute of Technology,Massachusetts Institute of Technology,USA,education
+Wizdom Music,Wizdom Music,USA,company
+Chordify,Chordify,NLD,company
+Vanderbilt University,Vanderbilt University,USA,education
+Sam Houston State,Sam Houston State University,USA,education
+STMS\W*(CNRS\W*)?IRCAM.*?(Sorbonne Universit.|Sorbonne Univ\.),"STMS, IRCAM, CNRS, Sorbonne Université",FRA,facility
+SiriusXM,Pandora-SiriusXM,USA,company
+Jiaotong-Liverpool,Xi'an Jiaotong-Liverpool University,CHN,education
+Seoul National University,Seoul National University,KOR,education
+University of Texas at Austin,University of Texas at Austin,USA,education
+Sookmyung,Sookmyung Women's University,KOR,education
+Ewha Womans,Ewha Womans University,KOR,education
+University of Illinois at Urbana,University of Illinois at Urbana-Champaign,USA,education
+AudioStrip,AudioStrip Ltd.,GBR,company
+Technical University of Munich|TU Munich,Technical University of Munich,DEU,education
+Songscription,Songscription,USA,company
+Kyushu University,Kyushu University,JPN,education
+"NTT, Inc","NTT, Inc.",JPN,company
+Central Conservatory of Music,Central Conservatory of Music,CHN,education
+Wuhan Conservatory,Wuhan Conservatory of Music,CHN,education
+Shanghai Conservatory,Shanghai Conservatory of Music,CHN,education
+Chinese Academy of Sciences,"Institute of Information Engineering, Chinese Academy of Sciences",CHN,facility
+Cardiff University,Cardiff University,GBR,education
+Waseda,Waseda University,JPN,education
+Fudan University,Fudan University,CHN,education
+Hiroshima University,Hiroshima University,JPN,education
+Xi.an Jiaotong University,Xi'an Jiaotong University,CHN,education
+Huawei,Huawei,CHN,company
+Electronics and Telecommunications Research,Electronics and Telecommunications Research Institute (ETRI),KOR,facility
+Peking University,Peking University,CHN,education
+Kyoto University,Kyoto University,JPN,education
+Tencent Music,Tencent Music Entertainment,CHN,company
+Tencent,Tencent,CHN,company
+Neutune,Neutune,KOR,company
+National Gugak Center,National Gugak Center,KOR,facility
+Kyutai,Kyutai,FRA,facility
+Mirelo,Mirelo AI,DEU,company
+Humboldt-Univ,Humboldt-Universität zu Berlin,DEU,education
+Eurecat,"Eurecat, Centre Tecnològic de Catalunya",ESP,facility
+Centre Culturel BUQI,Centre Culturel BUQI,FRA,facility
+Inria,Inria,FRA,facility
+EPITA,EPITA Research Laboratory,FRA,education
+Ume. University,Umeå University,SWE,education
+EAFIT,Universidad EAFIT,COL,education
+Western University,Western University,CAN,education
+University of Alberta,University of Alberta,CAN,education
+Bose Corporation,Bose Corporation,USA,company
+ByteDance,ByteDance Inc.,USA,company
+University of Padova,University of Padova,ITA,education
+National Taiwan Normal,National Taiwan Normal University,TWN,education
+BandLab,BandLab Technologies,SGP,company
+Keio University,Keio University,JPN,education
+National Tsing Hua,National Tsing Hua University,TWN,education
+Skolkovo,Skolkovo Institute of Science and Technology,RUS,education
+Peachnote,Peachnote GmbH,DEU,company
+Hellenic Mediterranean,Hellenic Mediterranean University,GRC,education
+Univ\. Bordeaux,Université de Bordeaux,FRA,education
+King.s College London,King's College London,GBR,education
+Performing Arts Vienna,University of Music and Performing Arts Vienna,AUT,education
+Performing Arts Graz,University of Music and Performing Arts Graz,AUT,education
+Guangxi Arts,Guangxi Arts University,CHN,education
+Wuhan University of Communications,Wuhan University of Communications,CHN,education
+Xinghai Conservatory,Xinghai Conservatory of Music,CHN,education
+University College London,University College London,GBR,education
+University of Tehran,University of Tehran,IRN,education
+Dalhousie,Dalhousie University,CAN,education
+Vector Institute,Vector Institute,CAN,facility
+RIKEN,RIKEN,JPN,facility
+Quanzhou Normal,Quanzhou Normal University,CHN,education
+Weizmann,Weizmann Institute of Science,ISR,education
+Brown University,Brown University,USA,education
+ETH Zurich,ETH Zurich,CHE,education
+Princeton University,Princeton University,USA,education
+Hooktheory,Hooktheory,USA,company
+Embertone,Embertone,USA,company
+Gamania,Gamania Inc.,TWN,company
+Government Engineering College,"Government Engineering College, Idukki",IND,education
+Chalmers,Chalmers University of Technology,SWE,education
+Guericke,Otto von Guericke University Magdeburg,DEU,education
+TU Denmark,Technical University of Denmark,DNK,education
+Ecole Centrale de Lyon,École Centrale de Lyon,FRA,education
+Instituto Complutense de Ciencias,Instituto Complutense de Ciencias Musicales,ESP,facility
+Universidad Complutense,Universidad Complutense de Madrid,ESP,education
+University of Shef,University of Sheffield,GBR,education
+University of Edinburgh,University of Edinburgh,GBR,education
+University of Pennsylvania,University of Pennsylvania,USA,education
+Hasso Plattner,"Hasso Plattner Institute, University of Potsdam",DEU,education
+Picardie,Université de Picardie Jules Verne,FRA,education
+University of Tartu,University of Tartu,EST,education
+Rhythm Culture,Rhythm Culture Corporation,TWN,company
+Mekelle,Mekelle University,ETH,education
+University of Toronto,University of Toronto,CAN,education
+University of Science and Technology of China,University of Science and Technology of China,CHN,education
+Shenzhen University,Shenzhen University,CHN,education
+Taiwan AI Labs,Taiwan AI Labs,TWN,company
+University of Western Australia,University of Western Australia,AUS,education
+University of New South Wales,University of New South Wales,AUS,education
+Harvey Mudd,Harvey Mudd College,USA,education
+Brno University,Brno University of Technology,CZE,education
+Aalto University,Aalto University,FIN,education
+Hebrew University,The Hebrew University of Jerusalem,ISR,education
+American University of Beirut,American University of Beirut,LBN,education
+Durham University,Durham University,GBR,education
+KTH,KTH Royal Institute of Technology,SWE,education
+Universit. de Montr.al|\bMila\b,"Mila, Université de Montréal",CAN,education

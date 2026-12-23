@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISMIRviz: explore music information retrieval research</title>
+<meta name="description" content="An interactive map of every ISMIR paper by topic, year, country and institution.">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#191919);--plane:light-dark(#f4f4f4,#101010);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#5c5c5c,#a6a6a6);
+  --line:light-dark(#e2e2e2,#333333);--axis:light-dark(#c2c2c2,#4a4a4a);--dot:light-dark(#c4c4c4,#4d4d4d);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+  --lo:light-dark(#cce3fd,#12325c);--hi:light-dark(#0e3d7e,#9dc8f7);--wash:light-dark(#eaf3fd,#17293f);--link:light-dark(#1b64be,#84b9f3)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.12;letter-spacing:-.015em;text-wrap:balance;max-width:26em}
+h2{font-size:clamp(21px,2.2vw,27px);line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.pad{padding-inline:max(16px,2.5vw)}
+.sub{color:var(--ink2);max-width:46em;text-wrap:pretty}
+header{padding-block:22px 14px;display:flex;gap:12px 40px;justify-content:space-between;align-items:end;flex-wrap:wrap}
+header .sub{margin-top:6px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{padding-block:8px}
+
+#filters{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line);padding-block:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#filters input,#filters select,.btn{height:40px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);padding:0 11px}
+#filters input{flex:1 1 250px;max-width:400px;font-size:16px}
+#filters select{flex:0 1 190px;max-width:200px}
+.btn{white-space:nowrap}
+.btn:hover{background:var(--wash)}
+.btn[disabled]{opacity:.45;cursor:default;background:none}
+#count{margin-left:auto;color:var(--ink2);font-variant-numeric:tabular-nums}
+#count b{color:var(--ink)}
+
+#explore{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);height:max(560px,calc(100vh - 192px));border-bottom:1px solid var(--line)}
+#left{display:grid;grid-template-rows:auto minmax(0,1fr) 116px;border-right:1px solid var(--line)}
+#colour{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;padding:9px 16px 9px max(16px,2.5vw);font-size:14px}
+#modes{display:flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+#modes button{border:0;background:none;padding:6px 11px;min-height:34px}
+#modes button+button{border-left:1px solid var(--line)}
+#modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#legend{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--ink2);align-items:center}
+.key{display:inline-flex;gap:6px;align-items:center}
+.key i{width:10px;height:10px;border-radius:50%;flex:none}
+.ramp{width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--lo),var(--s1),var(--hi))}
+#map{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab}
+#map.drag{cursor:grabbing}#map.hit{cursor:pointer}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;border:1px solid var(--axis);border-radius:8px;overflow:hidden;background:var(--bg)}
+#zoom button{width:40px;height:40px;border:0;background:none;font-size:18px}
+#zoom button+button{border-top:1px solid var(--line)}
+#zoom button:hover{background:var(--wash)}
+#years{position:relative;border-top:1px solid var(--line);touch-action:pan-y;cursor:ew-resize}
+svg{display:block;width:100%;height:100%;overflow:visible}
+svg text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:7px;font-size:14px;line-height:1.35;max-width:310px;opacity:0}
+#tip.on{opacity:1}#tip small{display:block;font-size:13px;opacity:.78}
+
+#panel{overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}
+#panel>div{padding:16px 18px 24px}
+#panel h2{font-size:20px}
+.row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 18px}
+.row:hover{background:var(--wash)}
+.row span{display:block;color:var(--ink2);font-size:14px;line-height:1.4}
+.row strong{font-weight:600;line-height:1.35;display:block}
+#list .more{margin:14px 18px}
+#list p{padding:16px 18px 12px;color:var(--ink2)}
+.meta{color:var(--ink2);font-size:14px;margin-block:6px 12px}
+.who{list-style:none;margin:0 0 14px;padding:0}
+.who li{padding:3px 0;line-height:1.4}
+.who span{color:var(--ink2);font-size:14px}
+.t{border:0;background:none;padding:0;color:var(--link);text-align:left}
+.t:hover{text-decoration:underline}
+.abs{font-size:15px;line-height:1.55;margin-block:14px 18px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.near{margin:20px -18px 0}
+.near h3{font-size:15px;padding:0 18px 8px}
+
+section{scroll-margin-top:12px;padding-block:clamp(34px,4vw,56px)}
+section .sub{margin-block:6px 22px}
+#topics{background:var(--plane)}
+#heat{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 92px;gap:2px 10px;align-items:center;font-size:14px}
+#heat .t{color:var(--ink);line-height:1.25;padding-block:3px;min-height:26px}
+#heat .t[aria-pressed=true]{font-weight:700;color:var(--link)}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:1px;height:24px}
+.cells i{border-radius:2px}.cells i:hover{outline:2px solid var(--ink)}
+.cells.ax{height:auto;color:var(--ink2);font-size:12px}
+.cells.ax span{overflow:visible;white-space:nowrap}
+#heat .ar{grid-column:1/-1;font-weight:600;margin-top:14px;color:var(--ink)}
+#heat .d{color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+#heat .hd{color:var(--ink2);font-size:13px;line-height:1.2}
+.net{align-items:center}
+.lg{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--ink2);font-size:14px;margin-bottom:10px}
+.key b{width:18px;height:3px;border-radius:2px;flex:none}
+#csvg{height:auto;aspect-ratio:1;max-height:720px}
+#csvg g,#asvg g{cursor:pointer}
+#csvg path{fill:none;stroke-linecap:round}
+#csvg text,#asvg text{fill:var(--ink)}
+#csvg.focus path{opacity:.05}#csvg.focus path.on{opacity:.9}#csvg.focus g{opacity:.28}#csvg.focus g.on{opacity:1}
+#who{width:min(100%,380px);height:40px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);padding:0 12px;margin-bottom:12px}
+#dir{columns:2;column-gap:40px}#dir details{border-top:1px solid var(--line);padding-block:7px;break-inside:avoid-column}#dir details[open]{break-inside:auto}
+#dir summary{cursor:pointer;padding-block:3px}#dir summary span,#dir button span{color:var(--ink2)}#dir .tags{padding-block:6px}
+#ego h3{font-size:16px;margin:22px 0 8px}
+#asvg{height:min(680px,86vh);border:1px solid var(--line);border-radius:10px}
+#asvg line{stroke:var(--axis)}#asvg text{paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+#asvg.focus g{opacity:.2}#asvg.focus g.on{opacity:1}#asvg.focus line{opacity:.1}#asvg.focus line.on{opacity:1;stroke:var(--ink2)}
+#profile h3{font-size:21px;line-height:1.25}#profile h4{margin:18px 0 4px;font-size:15px}
+#profile p{color:var(--ink2);max-width:36em}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{border:1px solid var(--axis);border-radius:8px;background:none;padding:5px 10px;font-size:14px;text-align:left}
+.tags button:hover{background:var(--wash)}
+.chart{height:280px;position:relative}
+#regions{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr);gap:9px 16px;align-items:center;font-size:14px}
+#regions div{display:flex;flex-wrap:wrap;gap:3px}
+#regions i{width:16px;height:16px;border-radius:3px;border:1px solid var(--axis)}
+#regions i.y{background:var(--s1);border-color:var(--s1);cursor:pointer}
+#regions span span{color:var(--ink2)}
+.start{padding:16px 18px;border-bottom:1px solid var(--line)}
+.start h2{margin-bottom:4px}.start p{color:var(--ink2);font-size:15px;margin-bottom:10px}
+.start p.intro{color:var(--ink)}
+.start h3{font-size:15px;margin:14px 0 2px}
+.start details{border-top:1px solid var(--line);padding-block:8px}.start summary{cursor:pointer;font-weight:600;font-size:15px;padding-block:4px}.start details .tags{padding-block:6px 4px}
+#panel .start p.crumb{margin-bottom:2px}
+.start .row{padding-inline:0}
+#panel .start p{padding:0;margin-inline:0}
+.start dl{margin:0;font-size:14px}.start dt{font-weight:600}.start dd{margin:0 0 6px;color:var(--ink2)}
+.tr{border:1px solid var(--line);border-radius:10px;padding:12px;margin-block:14px 16px}
+.tr label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.tr div{display:flex;gap:8px;flex-wrap:wrap}.tr select{height:40px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);padding:0 8px;flex:1 1 150px}
+.tr p{font-size:13px;color:var(--ink2);margin-top:8px}
+.two+.two{margin-top:44px}#countries>h3{margin-top:44px;font-size:16px}#countries>h3+.sub{font-size:14px;margin-block:2px 14px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px 56px}
+.two h3{font-size:16px;margin-bottom:4px}
+.two .sub{margin-block:0 14px;font-size:14px}
+footer{background:var(--plane);padding-block:26px 40px;color:var(--ink2);font-size:14px}
+footer p{max-width:62em;margin-bottom:8px}
+#fail{padding:40px}
+[hidden]{display:none!important}
+
+@media(max-width:900px){
+  #filters{position:static}
+  #filters input{flex-basis:100%;max-width:none}
+  #filters select{flex:1 1 40%;max-width:none}
+  #explore{display:block;height:auto}
+  #left{height:min(620px,82vh);border-right:0;border-bottom:1px solid var(--line)}
+  #panel{max-height:none;overflow:visible}
+  #list .row:nth-of-type(n+13):not(.all){display:none}
+  .two{grid-template-columns:minmax(0,1fr)}
+  #dir{columns:1}
+  #regions{grid-template-columns:minmax(0,1fr);gap:4px}#regions div{margin-bottom:10px}
+  #heat{grid-template-columns:104px minmax(0,1fr) 46px;gap:2px 7px;font-size:13px}
+  .cells{gap:0}.cells i{border-radius:0}
+}
+@media(prefers-reduced-motion:no-preference){#tip{transition:opacity .1s}}
+</style>
+</head>
+<body>
+<header class="pad">
+  <div>
+    <h1>ISMIRviz</h1>
+    <p class="sub"><span id="title">Every paper</span> from ISMIR, the main conference on music information retrieval (MIR): how computers analyse, search and create music. Each dot is a paper, and papers on similar subjects sit close together.</p>
+  </div>
+  <nav aria-label="Sections"><a href="#topics">Topics over time</a><a href="#countries">Countries</a><a href="#authors">People</a><a href="original/">Original ISMIR25Viz</a></nav>
+</header>
+
+<div id="filters" class="pad" role="search">
+  <input id="q" type="search" placeholder="Title, author, institution or abstract" aria-label="Search papers" autocomplete="off">
+  <select id="fTopic" aria-label="Topic"><option value="">All topics</option></select>
+  <select id="fCountry" aria-label="Country"><option value="">All countries</option></select>
+  <select id="fType" aria-label="Institution type"><option value="">All institutions</option><option value="education">Universities</option><option value="company">Companies</option><option value="facility">Research centres</option></select>
+  <button id="chip" class="btn" type="button" hidden></button>
+  <button id="reset" class="btn" type="button">Reset</button>
+  <button id="csv" class="btn" type="button">Download CSV</button>
+  <span id="count" role="status"></span>
+</div>
+
+<main>
+<div id="explore">
+  <div id="left">
+    <div id="colour">
+      <div id="modes" role="group" aria-label="Colour papers by"></div>
+      <div id="legend"></div>
+    </div>
+    <div id="map">
+      <canvas id="cv" role="img" aria-label="Map of papers by topic. The list beside it has the same papers."></canvas>
+      <div id="zoom"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.667" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Fit all papers">⤢</button></div>
+    </div>
+    <div id="years" role="group" aria-label="Papers per year. Drag to choose a range of years."><svg id="ysvg"></svg></div>
+  </div>
+  <aside id="panel" aria-label="Papers"><div id="detail" hidden></div><section id="list" style="padding:0"></section></aside>
+</div>
+
+<section id="topics" class="pad">
+  <h2 id="hT"></h2>
+  <p class="sub">Topics follow the subject areas authors choose from when they submit to ISMIR. A paper can have up to three. Each cell is the share of that year’s papers. The more a cell stands out, the larger the share. The last column compares 2025–26 with 2020–24, in percentage points. Select a topic to see it on the map.</p>
+  <div id="heat"></div>
+</section>
+
+<section id="countries" class="pad">
+  <h2 id="hC"></h2>
+  <p class="sub">Each circle is a country or territory, sized by its papers. A line joins two that wrote papers together. Select one to see its partners, and to filter the whole page.</p>
+  <div class="two net">
+    <div>
+      <div class="lg"><span class="key"><b style="background:var(--s1)"></b>North–North</span><span class="key"><b style="background:var(--s2)"></b>North–South</span><span class="key"><b style="background:var(--s3)"></b>South–South</span></div>
+      <svg id="csvg" role="group" aria-label="Collaboration between countries"></svg>
+    </div>
+    <div id="profile"></div>
+  </div>
+  <div class="two">
+    <div>
+      <h3>International papers, by who works together</h3>
+      <p class="sub">Percent of all papers in each period with authors in two or more countries</p>
+      <div class="chart" id="mix"><svg id="msvg" role="img" aria-label="Stacked columns: share of papers written internationally, by period"></svg></div>
+    </div>
+    <div>
+      <h3>Papers with an author in the Global South</h3>
+      <p class="sub">Percent of each year’s papers</p>
+      <div class="chart" id="trend"><svg id="tsvg" role="img" aria-label="Line chart: share of papers with an author in the Global South, by year"></svg></div>
+    </div>
+  </div>
+  <h3>Where ISMIR authors have worked, and where nobody has yet</h3>
+  <p class="sub">One square per country or territory in the UN list, over all years. Filled squares have at least one ISMIR paper.</p>
+  <div id="regions"></div>
+</section>
+
+<section id="authors" class="pad">
+  <h2 id="hA"></h2>
+  <p class="sub" id="pA"></p>
+  <div id="people">
+    <input id="who" type="search" placeholder="Find a person by name" aria-label="Find a person by name" autocomplete="off">
+    <div id="dir"></div>
+  </div>
+  <div id="ego" hidden>
+    <div class="lg"><span class="key"><i style="background:var(--s1)"></i>Works in the Global North</span><span class="key"><i style="background:var(--s2)"></i>Works in the Global South</span><span class="key"><i style="background:var(--dot)"></i>Not given</span></div>
+    <svg id="asvg" role="group" aria-label="One author and everyone they wrote papers with"></svg>
+    <h3>All co-authors</h3><div id="co" class="tags"></div>
+  </div>
+</section>
+</main>
+
+<footer class="pad">
+  <p>ISMIRviz is updated every year. It grew out of <a href="original/">ISMIR25Viz</a>, published with <a href="https://doi.org/10.5334/tismir.265">Beyond a Western Center of Music Information Retrieval: A Bibliometric Analysis of the First 25 Years of ISMIR Authorship</a> (Gómez-Cañón, Siavichay, Cavdir, Kaneshiro and Porcaro, TISMIR, 2025).</p>
+  <p>Countries are those of the authors’ institutions, counting every affiliation an author gives. The TISMIR paper counts only the first, so it reports fewer international papers. They do not show where people come from, their culture or where else they have worked. As in the paper, Global South means developing economies and economies in transition in the UN’s 2022 classification, which includes South Korea, Taiwan, Hong Kong, Singapore, Israel and the United Arab Emirates. These groups are broad and hide large differences. Authors with the same first and last name and matching initials are treated as one person, which can be wrong.</p>
+  <p>Titles, authors and abstracts come from the ISMIR records on <a href="https://zenodo.org/communities/ismir">Zenodo</a>; affiliations come from the papers and may contain errors. The map uses sentence embeddings of titles and abstracts (all-MiniLM-L6-v2) laid out with UMAP: closeness is meaningful locally, while distances between far-apart groups are not. Topics are based on the ISMIR 2026 subject areas, with overlapping ones merged. They are assigned automatically from the title and abstract, not by the authors, so some are wrong.</p>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const MODES=[['year','Year'],['econ','Economy'],['type','Institution']];
+const TYPES=['education','company','facility'], TYPE_NAME={education:'University',company:'Company',facility:'Research centre'};
+const ECON=['Developed','Developing','In transition'];
+const LANGS=['es','zh','hi','ar','pt','bn','ru','ja','ur','id','sw','te','mr','ta','tr','ko','vi','th','gu','fa','ms','kn','ml','pa','or','as','ne','si','my','km','lo','am','ha','fr','de','it','nl','sv'];
+let P=[],T=[],I=[],C={},D={},AU=[],lang='',ABS=null,Y0=2000,Y1=2026,shown=60,hits=[],hot=-1,view={k:1,x:0,y:0},colours={};
+const st={q:'',topic:'',country:'',type:'',author:-1,from:0,to:0,mode:'year',paper:-1};
+
+function css(n){const e=document.createElement('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c}
+function rgb(c){const m=c.match(/[\d.]+/g).map(Number);return c.startsWith('color(')?m.slice(0,3).map(v=>v*255):m.slice(0,3)}
+function readColours(){for(const n of ['bg','ink','ink2','dot','s1','s2','s3','lo','hi'])colours[n]=css('--'+n)}
+function ramp(t){const a=rgb(colours.lo),m=rgb(colours.s1),b=rgb(colours.hi),[p,q,u]=t<.5?[a,m,t*2]:[m,b,t*2-1];return `rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*u)).join()})`}
+
+/* ---------- data ---------- */
+async function load(){
+  const r=await fetch('data/papers.json'); if(!r.ok)throw new Error('data/papers.json: '+r.status);
+  const d=await r.json(); D=d;T=d.topics;I=d.institutions;C=d.countries;
+  P=d.papers.map(([title,year,doi,people,tops,x,y,near],i)=>{
+    const ins=[...new Set(people.flatMap(p=>p[1]))].map(j=>I[j]);
+    const countries=[...new Set(ins.map(a=>a[1]))].filter(c=>C[c]);
+    const first=I[people[0][1][0]];
+    return {i,title,year,doi,people,topic:tops[0],tops,x,y,near,countries,types:new Set(ins.map(a=>a[2])),
+      econ:C[first[1]]?C[first[1]][1]:-1,type:TYPES.indexOf(first[2]),dev:countries.some(c=>C[c][1]>0),
+      text:fold([title,...people.map(p=>p[0]),...ins.map(a=>a[0])].join(' | '))};
+  });
+  people();
+  Y0=Math.min(...P.map(p=>p.year));Y1=Math.max(...P.map(p=>p.year));st.from=Y0;st.to=Y1;
+  $('title').textContent=`${P.length.toLocaleString('en')} papers (${Y0}–${Y1})`;
+  D.areas.forEach(([a,ts],k)=>{const g=document.createElement('optgroup');g.label=a;g.append(new Option('All: '+a,'A'+k),...ts.map(t=>new Option(T[t],t)));$('fTopic').append(g)});
+  Object.entries(C).sort((a,b)=>a[1][0].localeCompare(b[1][0])).forEach(([k,v])=>$('fCountry').add(new Option(v[0],k)));
+  fetch('data/abstracts.json').then(r=>r.json()).then(a=>{ABS=a;P.forEach((p,i)=>p.abs=fold(a[i]));if(st.q)apply();if(st.paper>=0)detail()}).catch(()=>{ABS=[]});
+}
+/* one id per person: "Mark B. Sandler" and "Mark Sandler" are joined, different middle names are not */
+function people(){
+  const n=new Map();P.forEach(p=>p.people.forEach(([a])=>n.set(a,(n.get(a)||0)+1)));
+  const seen=new Map(),id=new Map(),ini=/^([a-z]|[^aeiouy]{2})$/;
+  for(const [a] of [...n].sort((x,y)=>y[1]-x[1])){
+    const w=fold(a).replace(/\./g,' ').replace(/[^\p{L} ]/gu,'').split(' ').filter(Boolean),mid=w.slice(1,-1),k=w[0]+'|'+w[w.length-1],g=seen.get(k)||[];
+    const same=g.find(o=>o.mids.some(m=>!m.length&&!mid.length||(!m.length||!mid.length?[...m,...mid].every(x=>ini.test(x)):m.map(x=>x.length<3?x:x[0]).join('')===mid.map(x=>x.length<3?x:x[0]).join(''))));
+    if(same){same.mids.push(mid);id.set(a,same.i)}else{const o={i:AU.length,mids:[mid]};AU.push({name:a});g.push(o);seen.set(k,g);id.set(a,o.i)}
+  }
+  P.forEach(p=>{p.au=[...new Set(p.people.map(([a])=>id.get(a)))];
+    p.people.forEach(([a,ins])=>{const o=AU[id.get(a)],c=ins.map(j=>I[j][1]).filter(c=>C[c]);if(c.length&&!(o.year>p.year)){o.year=p.year;o.c=c}});
+    p.aid=p.people.map(([a])=>id.get(a))});
+}
+/* `skip` leaves filters out, so each chart can show the choices around its own selection */
+const areaOf=t=>D.areas.findIndex(a=>a[1].includes(t)),topicSet=()=>st.topic===''?null:st.topic[0]==='A'?D.areas[+st.topic.slice(1)][1]:[+st.topic],topicName=k=>k===''?'':k[0]==='A'?D.areas[+k.slice(1)][0]:T[k];
+const inTopic=(p,s=topicSet())=>!s||p.tops.some(t=>s.includes(t)),okTopic=k=>!!k&&(/^A\d$/.test(k)?!!D.areas[+k.slice(1)]:!!T[k]);
+function match(p,words,skip=''){
+  return (skip.includes('year')||(p.year>=st.from&&p.year<=st.to))&&(skip.includes('topic')||inTopic(p))&&
+    (skip.includes('country')||!st.country||p.countries.includes(st.country))&&(!st.type||p.types.has(st.type))&&(st.author<0||p.au.includes(st.author))&&
+    words.every(w=>p.text.includes(w)||(p.abs&&p.abs.includes(w)));
+}
+const words=()=>{const q=fold(st.q);return [...q.matchAll(/"([^"]+)"|(\S+)/g)].map(m=>(m[1]||m[2]).replace(/"/g,'')).filter(Boolean)};
+const subset=skip=>{const w=words();return P.filter(p=>match(p,w,skip))};
+
+/* ---------- map ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
+const fit=()=>Math.min((W-50)/xr,(H-56)/yr);
+let xr=1,yr=1;
+/* UMAP axes have no units, so the map may widen (up to 1.6x) to use the space */
+function pos(p){const s=fit()*view.k,sx=Math.min((W-90)/xr,fit()*1.6)*view.k;return [W/2+(p.x-xr/2)*sx+view.x,H/2+(p.y-(1-yr/2))*s+view.y]}
+function colour(p){
+  if(st.mode==='year')return ramp((p.year-Y0)/(Y1-Y0));
+  const k=st.mode==='econ'?p.econ:p.type;return k<0?colours.dot:[colours.s1,colours.s2,colours.s3][k];
+}
+function draw(){
+  if(!W||!P.length)return;
+  const dpr=devicePixelRatio||1;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const on=new Set(hits),all=hits.length===P.length,r=Math.max(2.6,Math.min(W/260,4))*Math.min(2.2,Math.sqrt(view.k));
+  const dot=(p,a,rad)=>{const [x,y]=pos(p);if(x<-9||y<-9||x>W+9||y>H+9)return;cx.globalAlpha=a;cx.beginPath();cx.arc(x,y,rad,0,7);cx.fill()};
+  if(!all){cx.fillStyle=colours.dot;for(const p of P)if(!on.has(p))dot(p,.28,r*.75)}
+  for(const p of hits){cx.fillStyle=colour(p);dot(p,.88,r)}
+  labels();
+  const sel=P[st.paper];
+  if(sel){cx.globalAlpha=1;cx.lineWidth=1.2;cx.strokeStyle=colours.ink;const [a,b]=pos(sel);
+    for(const n of sel.near){const [x,y]=pos(P[n]);cx.globalAlpha=.55;cx.beginPath();cx.moveTo(a,b);cx.lineTo(x,y);cx.stroke()}
+    ring(sel,r+4,2.5)}
+  if(hot>=0)ring(P[hot],r+3,2);
+  cx.globalAlpha=1;
+}
+function ring(p,r,w){const [x,y]=pos(p);cx.globalAlpha=1;cx.beginPath();cx.arc(x,y,r-1,0,7);cx.fillStyle=colour(p);cx.fill();cx.lineWidth=w;cx.strokeStyle=colours.ink;cx.stroke()}
+let centres=[];
+function labels(){
+  const size=W<560?11.5:13.5,placed=[],on=topicSet();cx.font=`600 ${size}px system-ui,-apple-system,"Segoe UI",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+  const list=centres.filter(c=>on?.includes(c.t)||view.k>=1.8||c.dense>=.3).sort((a,b)=>(on?on.includes(b.t)-on.includes(a.t):0)||b.dense*Math.sqrt(b.n)-a.dense*Math.sqrt(a.n));
+  for(const c of list){
+    let [x,y]=pos(c);if(x<-20||y<0||x>W+20||y>H)continue;
+    const w=cx.measureText(T[c.t]).width/2+5;x=Math.max(w,Math.min(W-w,x));
+    let ok=false;for(const dy of [0,-16,16,-30,30]){const b=[x-w,y+dy-size*.75,x+w,y+dy+size*.75];
+      if(b[1]>2&&b[3]<H-2&&!placed.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])){placed.push(b);y+=dy;ok=true;break}}
+    if(!ok)continue;
+    cx.globalAlpha=on&&!on.includes(c.t)?.4:1;
+    cx.lineWidth=4;cx.strokeStyle=colours.bg;cx.strokeText(T[c.t],x,y);cx.fillStyle=colours.ink;cx.fillText(T[c.t],x,y)}
+  cx.globalAlpha=1;
+}
+function nearest(mx,my,max){let best=-1,bd=max*max;for(const p of hits){const [x,y]=pos(p),d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best=p.i}}return best}
+function zoom(f,mx=W/2,my=H/2){if(!f)view={k:1,x:0,y:0};else{const k=Math.max(1,Math.min(24,view.k*f)),g=k/view.k;
+  view={k,x:mx-W/2-(mx-W/2-view.x)*g,y:my-H/2-(my-H/2-view.y)*g};if(k===1)view.x=view.y=0}draw()}
+function tip(html,x,y){const t=$('tip');if(!html){t.classList.remove('on');return}t.innerHTML=html;t.classList.add('on');
+  const b=t.getBoundingClientRect();t.style.left=Math.max(8,Math.min(innerWidth-b.width-8,x+14))+'px';t.style.top=(y+b.height+22>innerHeight?y-b.height-12:y+16)+'px'}
+{
+  const m=$('map'),pts=new Map();let moved=0,pinch=0;
+  const xy=e=>{const b=m.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  m.addEventListener('pointerdown',e=>{if(e.target.closest('#zoom'))return;pts.set(e.pointerId,xy(e));moved=0;if(e.pointerType==='mouse')m.setPointerCapture(e.pointerId)});
+  m.addEventListener('pointermove',e=>{
+    const p=xy(e),o=pts.get(e.pointerId);
+    if(o){
+      if(pts.size===2){pts.set(e.pointerId,p);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;moved=99;return}
+      const dx=p[0]-o[0],dy=p[1]-o[1];moved+=Math.hypot(dx,dy);
+      if(moved>4){m.classList.add('drag');view.x+=dx;view.y+=dy;tip();draw()}pts.set(e.pointerId,p);return}
+    if(e.target.closest('#zoom')){tip();return}
+    const h=nearest(...p,22);if(h!==hot){hot=h;m.classList.toggle('hit',h>=0);draw()}
+    if(h>=0){const a=P[h];tip(`${esc(a.title)}<small>${a.year} · ${esc(byline(a))}</small>`,e.clientX,e.clientY)}else tip()});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);pinch=0;m.classList.remove('drag');
+    if(e.type==='pointerup'&&moved<=4){const h=nearest(...xy(e),24);open_(h)}};
+  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+  m.addEventListener('pointerleave',()=>{hot=-1;tip();draw()});
+  m.addEventListener('dblclick',e=>{if(!e.target.closest('#zoom'))zoom(2,...xy(e))});
+  /* a plain wheel scrolls the page; pinch or Ctrl/Cmd + wheel zooms the map */
+  m.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(-e.deltaY*.008),...xy(e))}},{passive:false});
+  $('zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zoom(+b.dataset.z)});
+}
+
+/* ---------- list and details ---------- */
+const byline=p=>p.people.length>3?`${p.people[0][0]} and ${p.people.length-1} others`:p.people.map(a=>a[0]).join(', ');
+const row=p=>`<button type="button" class="row" data-p="${p.i}"><strong>${esc(p.title)}</strong><span>${esc(byline(p))}</span><span>${p.year} · ${esc(T[p.topic])}</span></button>`;
+const bare=p=>p.title.replace(/^\W+/,'');
+function list(){
+  const s=[...hits].sort((a,b)=>b.year-a.year||bare(a).localeCompare(bare(b)));
+  $('list').innerHTML=start()+(s.length?s.slice(0,shown).map(row).join('')+(s.length>shown?`<button type="button" class="btn more">Show more</button>`:''):
+    '<p>No papers match. Try fewer words, a wider range of years, or Reset.</p>');
+  if(shown>60)$('list').querySelectorAll('.row').forEach(r=>r.classList.add('all'));
+}
+const topOf=(list,n)=>{const m=new Map();list.forEach(x=>m.set(x,(m.get(x)||0)+1));return [...m].sort((a,b)=>b[1]-a[1]).slice(0,n)};
+const authorTag=([a,n])=>`<button type="button" data-a="${a}">${esc(AU[a].name)} (${n})</button>`,topicTag=([t,n])=>`<button type="button" data-topic="${t}">${esc(T[t])}${n?` (${n})`:''}</button>`;
+function start(){
+  if(st.topic===''){return dirty()?'':`<div class="start"><h2>New to MIR? Start with a topic</h2><p>See typical papers, the newest work and the people behind it.</p>${D.areas.map(([a,ts],k)=>`<details${k?'':' open'}><summary>${esc(a)}</summary><div class="tags"><button type="button" data-topic="A${k}">All of this area</button>${ts.map(t=>topicTag([t])).join('')}</div></details>`).join('')}</div>`}
+  const set=topicSet(),area=st.topic[0]==='A',t=+st.topic,all=P.filter(p=>inTopic(p,set)),now=all.filter(p=>p.year>=Y1-1),g=D.guides[T[t]],cs=new Set(all.flatMap(p=>p.countries)).size;
+  return `<div class="start">${area?"":`<p class="crumb"><button type="button" class="t" data-topic="A${areaOf(t)}">${esc(D.areas[areaOf(t)][0])}</button></p>`}<h2>${esc(topicName(st.topic))}</h2><p>${all.length.toLocaleString("en")} papers from ${cs} countries and territories, ${now.length} of them in ${Y1-1}–${String(Y1).slice(2)}.${area?'':` On the ISMIR submission form: ${esc(D.official[t])}.`}</p>
+  ${area?`<div class="tags">${set.map(x=>topicTag([x,P.filter(p=>p.tops.includes(x)).length])).join('')}</div>`:''}
+  ${g?`<p class="intro">${esc(g[0])}</p><dl>${g[1].split(';').map(x=>{const [a,...b]=x.split(':');return `<dt>${esc(a.trim())}</dt><dd>${esc(b.join(':').trim())}</dd>`}).join('')}</dl>`:''}
+  ${area?'':'<h3>Typical papers to begin with</h3>'+D.central[t].slice(0,3).map(i=>row(P[i]).replace('"row"','"row all"')).join('')}
+  <p style="margin-top:14px"><button type="button" class="btn" data-go="authors">See all ${new Set(all.flatMap(p=>p.au)).size.toLocaleString('en')} people behind this topic</button></p>
+  <h3 style="margin-top:20px">All papers that match, newest first</h3></div>`;
+}
+function translate(){
+  const own=c=>{try{const n=new Intl.DisplayNames([c],{type:'language'}).of(c),e=new Intl.DisplayNames(['en'],{type:'language'}).of(c);return n===e?e:`${n} (${e})`}catch{return c}};
+  if(!lang){let v='';try{v=localStorage.getItem('ismir_viz_lang')||''}catch{}lang=LANGS.includes(v)?v:LANGS.find(c=>(navigator.languages||[]).some(l=>l.split('-')[0]===c))||'es'}
+  return `<div class="tr"><label for="lang">Read this abstract in another language</label><div><select id="lang">${LANGS.map(c=>`<option value="${c}"${c===lang?' selected':''}>${esc(own(c))}</option>`).join('')}</select><a id="gt" class="btn" target="_blank" rel="noopener">Open in Google Translate</a></div><p>An automatic translation by Google. It can contain mistakes, so check important details in the English text.</p></div>`;
+}
+function gt(){const a=$('gt');if(a&&ABS)a.href=`https://translate.google.com/?sl=en&tl=${lang==='zh'?'zh-CN':lang}&op=translate&text=${encodeURIComponent(P[st.paper].title+'\n\n'+(ABS[st.paper]||''))}`}
+$('panel').addEventListener('change',e=>{if(e.target.id==='lang'){lang=e.target.value;try{localStorage.setItem('ismir_viz_lang',lang)}catch{}gt()}});
+function detail(){
+  const p=P[st.paper],d=$('detail');d.hidden=!p;$('list').hidden=!!p;if(!p)return;
+  d.innerHTML=`<button type="button" class="t" data-back>← Back to the list</button>
+  <h2 style="margin-top:12px">${esc(p.title)}</h2>
+  <p class="meta">ISMIR ${p.year} · ${p.tops.map(t=>`<button type="button" class="t" data-topic="${t}">${esc(T[t])}</button>`).join(', ')}</p>
+  <ul class="who">${p.people.map(([n,a],k)=>`<li><button type="button" class="t" data-a="${p.aid[k]}">${esc(n)}</button><br><span>${a.map(j=>I[j]).map(([s,c])=>s==='Unknown'?'No affiliation given':esc(s)+(C[c]?', '+esc(C[c][0]):'')).join('; ')}</span></li>`).join('')}</ul>
+  <div class="acts"><a class="btn" href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">Open on Zenodo</a></div>
+  ${translate()}
+  <p class="abs">${ABS?esc(ABS[p.i]||'The abstract could not be loaded.'):'Loading the abstract…'}</p>
+  <div class="near"><h3>Most similar papers</h3>${p.near.map(n=>row(P[n])).join('')}</div>`;gt();
+}
+function open_(i){st.paper=i;hot=-1;tip();detail();draw();hash();$('panel').scrollTop=0;
+  if(i>=0&&matchMedia('(max-width:900px)').matches)$('panel').scrollIntoView({block:'start'})}
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p)open_(+b.dataset.p);else if('back' in b.dataset)open_(-1);
+  else if(b.dataset.a){st.author=+b.dataset.a;st.paper=-1;apply()}
+  else if(b.dataset.go)$(b.dataset.go).scrollIntoView();
+  else if(b.dataset.topic){st.topic=b.dataset.topic;st.paper=-1;apply()}
+  else if(b.classList.contains('more')){shown+=120;list()}});
+$('panel').addEventListener('pointerover',e=>{const b=e.target.closest('[data-p]'),h=b?+b.dataset.p:-1;if(h!==hot){hot=h;draw()}});
+$('panel').addEventListener('pointerleave',()=>{hot=-1;draw()});
+
+/* ---------- year range ---------- */
+let yx=[0,1];
+function years(){
+  const el=$('years'),w=el.clientWidth,h=el.clientHeight;if(w<120||!P.length)return;
+  const n=Y1-Y0+1,l=Math.max(16,Math.min(innerWidth*.025,60)),bw=(w-l-16)/n;yx=[l,bw];
+  const c=Array(n).fill(0),all=Array(n).fill(0);subset('year').forEach(p=>c[p.year-Y0]++);P.forEach(p=>all[p.year-Y0]++);
+  const mx=Math.max(...all),b=h-22,hh=b-20,bar=(v,i,f)=>v?`<rect x="${l+i*bw+1}" y="${b-v/mx*hh}" width="${Math.min(24,bw-2)}" height="${v/mx*hh}" rx="2" fill="${f}"/>`:'';
+  const every=w<560?5:bw<34?2:1;
+  $('ysvg').innerHTML=all.map((v,i)=>bar(v,i,'var(--line)')).join('')+
+    c.map((v,i)=>bar(v,i,i+Y0>=st.from&&i+Y0<=st.to?'var(--s1)':'var(--axis)')).join('')+
+    `<line x1="${l}" x2="${w-16}" y1="${b+.5}" y2="${b+.5}" stroke="var(--axis)"/>`+
+    c.map((v,i)=>(n-1-i)%every?'':`<text x="${l+(i+.5)*bw}" y="${b+15}" text-anchor="middle">${Y0+i}</text>`).join('')+
+    `<text x="${l}" y="13">Papers per year. Drag to choose years${st.from>Y0||st.to<Y1?`: ${st.from===st.to?st.from:st.from+'–'+st.to}`:''}</text>`;
+}
+{const el=$('years');let a=null;
+  const at=e=>Math.max(Y0,Math.min(Y1,Y0+Math.floor((e.clientX-el.getBoundingClientRect().left-yx[0])/yx[1])));
+  el.addEventListener('pointerdown',e=>{a=at(e);el.setPointerCapture(e.pointerId);st.from=st.to=a;st.paper=-1;apply()});
+  el.addEventListener('pointermove',e=>{const y=at(e);if(a!==null){const f=Math.min(a,y),t=Math.max(a,y);if(f!==st.from||t!==st.to){st.from=f;st.to=t;apply()}}
+    const n=subset('year').filter(p=>p.year===y).length;tip(`<b>${n}</b> ${n===1?'paper':'papers'}<small>${y}</small>`,e.clientX,e.clientY)});
+  for(const t of ['pointerup','pointercancel'])el.addEventListener(t,()=>a=null);
+  el.addEventListener('pointerleave',()=>tip())}
+
+/* ---------- topics and places ---------- */
+const pct=(a,b)=>b?100*a/b:0;
+function heat(){
+  const base=subset('topic year'),n=Y1-Y0+1,tot=Array(n).fill(0),g=T.map(()=>Array(n).fill(0));
+  base.forEach(p=>{tot[p.year-Y0]++;p.tops.forEach(t=>g[t][p.year-Y0]++)});
+  const sum=(a,f,t)=>a.slice(f-Y0,t-Y0+1).reduce((x,y)=>x+y,0);
+  const rows=T.map((t,i)=>({t,i,d:pct(sum(g[i],Y1-1,Y1),sum(tot,Y1-1,Y1))-pct(sum(g[i],Y1-6,Y1-2),sum(tot,Y1-6,Y1-2))}));
+  const cap=Math.max(...g.flatMap((r,i)=>r.map((v,j)=>tot[j]>=20?pct(v,tot[j]):0)),10);
+  const okD=sum(tot,Y1-1,Y1)>=20&&sum(tot,Y1-6,Y1-2)>=20;
+  $('heat').style.setProperty('--n',n);
+  $('heat').innerHTML=`<span class="hd">Topic</span><div class="cells ax">${tot.map((_,j)=>`<span>${(j+Y0)%5||j>tot.length-3?'':j+Y0}</span>`).join('')}</div><span class="hd" style="text-align:right">Change</span>`+
+   D.areas.map(([a,ts],k)=>`<button type="button" class="t ar" data-t="A${k}" aria-pressed="${st.topic==='A'+k}">${esc(a)}</button>`+ts.map(i=>{const r=rows[i];return `<button type="button" class="t" data-t="${i}" aria-pressed="${st.topic===String(i)}">${esc(r.t)}</button><div class="cells">${g[i].map((v,j)=>`<i data-c="${i},${j+Y0},${v},${tot[j]}" style="background:${v?ramp(Math.min(1,pct(v,tot[j])/cap)):'var(--line)'}"></i>`).join('')}</div><span class="d">${okD?(r.d>=0?'+':'−')+Math.abs(r.d).toFixed(1):'–'}</span>`}).join('')).join('');
+  if(!$('hT').textContent){const up=[...rows].sort((a,b)=>b.d-a.d)[0],gs=pct(sum(g[up.i],Y1-1,Y1),sum(tot,Y1-1,Y1));
+    $('hT').textContent=`${up.t} is a topic in ${Math.round(gs)}% of papers, up from ${Math.round(gs-up.d)}% in ${Y1-6}–${String(Y1-2).slice(2)}`}
+}
+$('heat').addEventListener('pointermove',e=>{const c=e.target.dataset.c;if(!c)return tip();const [i,y,v,n]=c.split(',');tip(`<b>${pct(+v,+n).toFixed(1)}%</b> of ${y} papers<small>${esc(T[i])}: ${v} of ${n}</small>`,e.clientX,e.clientY)});
+$('heat').addEventListener('pointerleave',()=>tip());
+$('heat').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;st.topic=st.topic===b.dataset.t?'':b.dataset.t;st.paper=-1;apply()});
+
+let tr={};
+function trend(){
+  const el=$('trend'),w=el.clientWidth,h=el.clientHeight;if(!w)return;
+  const n=Y1-Y0+1,tot=Array(n).fill(0),dev=Array(n).fill(0);
+  subset('year country').filter(p=>p.countries.length).forEach(p=>{tot[p.year-Y0]++;if(p.dev)dev[p.year-Y0]++});
+  const v=dev.map((d,i)=>tot[i]?pct(d,tot[i]):null),mx=Math.max(20,Math.ceil(Math.max(...v.map(x=>x||0))/10)*10),l=38,r=46,t=14,b=h-26;
+  const X=i=>l+i*(w-l-r)/(n-1),Y=x=>b-(b-t)*x/mx;tr={X,v,tot,dev,n,l,r,w};
+  const step=mx>50?20:10;let path='',pen=false;v.forEach((x,i)=>{if(x===null){pen=false;return}path+=`${pen?'L':'M'}${X(i).toFixed(1)} ${Y(x).toFixed(1)}`;pen=true});
+  let g='';for(let k=0;k<=mx;k+=step)g+=`<line x1="${l}" x2="${w-r}" y1="${Y(k)}" y2="${Y(k)}" stroke="${k?'var(--line)':'var(--axis)'}"/><text x="${l-7}" y="${Y(k)+4}" text-anchor="end">${k}%</text>`;
+  const last=v[n-1];
+  $('tsvg').innerHTML=g+v.map((_,i)=>(i+Y0)%5?'':`<text x="${X(i)}" y="${b+18}" text-anchor="middle">${i+Y0}</text>`).join('')+
+    `<path d="${path}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+    (last===null?'':`<circle cx="${X(n-1)}" cy="${Y(last)}" r="5" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"/><text x="${X(n-1)+9}" y="${Y(last)+5}" style="font-size:15px;font-weight:650;fill:var(--ink)">${Math.round(last)}%</text>`)+
+    `<line id="cross" y1="${t}" y2="${b}" stroke="var(--axis)" visibility="hidden"/>`;
+}
+$('trend').addEventListener('pointermove',e=>{if(!tr.X)return;const x=e.clientX-$('trend').getBoundingClientRect().left,i=Math.max(0,Math.min(tr.n-1,Math.round((x-tr.l)/((tr.w-tr.l-tr.r)/(tr.n-1)))));
+  const c=$('cross');c.setAttribute('x1',tr.X(i));c.setAttribute('x2',tr.X(i));c.setAttribute('visibility','visible');
+  tip(tr.v[i]===null?`No papers<small>${i+Y0}</small>`:`<b>${tr.v[i].toFixed(0)}%</b><small>${i+Y0}: ${tr.dev[i]} of ${tr.tot[i]} papers</small>`,e.clientX,e.clientY)});
+$('trend').addEventListener('pointerleave',()=>{$('cross')?.setAttribute('visibility','hidden');tip()});
+
+/* ---------- countries ---------- */
+const REG=['Northern America','Central America','Caribbean','South America','Africa','Western Asia','South Asia','East Asia','Japan, Australia and New Zealand','Eastern Europe and Central Asia','Europe'];
+const south=c=>C[c][1]>0,kind=cs=>{const n=cs.filter(south).length;return !n?0:n===cs.length?2:1},KIND=['North–North','North–South','South–South'],KC=['--s1','--s2','--s3'];
+function links(list){const e=new Map();list.forEach(p=>{const c=[...p.countries].sort();for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const k=c[i]+'|'+c[j];e.set(k,(e.get(k)||0)+1)}});return e}
+let partners={};
+function countries(){
+  const el=$('csvg'),w=Math.round(el.getBoundingClientRect().width);if(!w||!P.length)return;
+  const s=subset('country'),n={};s.forEach(p=>p.countries.forEach(c=>n[c]=(n[c]||0)+1));
+  const small=w<520,order=Object.keys(C).sort((a,b)=>REG.indexOf(C[a][2])-REG.indexOf(C[b][2])||C[a][0].localeCompare(C[b][0])),e=[...links(s)].sort((a,b)=>a[1]-b[1]);
+  const m=w/2,R=m-(small?44:118),mx=Math.max(1,...Object.values(n)),mxE=Math.max(1,...e.map(x=>x[1])),at={},gap=.6,regs=[...new Set(order.map(c=>C[c][2]))],unit=2*Math.PI/(order.length+regs.length*gap);
+  let a=-Math.PI/2,last='';order.forEach(c=>{if(C[c][2]!==last){a+=gap*unit;last=C[c][2]}at[c]={a,x:m+R*Math.cos(a),y:m+R*Math.sin(a)};a+=unit});
+  partners={};e.forEach(([k,v])=>{const [x,y]=k.split('|');(partners[x]??={})[y]=v;(partners[y]??={})[x]=v});
+  el.setAttribute('viewBox',`0 0 ${w} ${w}`);
+  el.innerHTML=e.map(([k,v])=>{const [x,y]=k.split('|'),p=at[x],q=at[y],t=.72;const cx=m+((p.x+q.x)/2-m)*(1-t),cy=m+((p.y+q.y)/2-m)*(1-t);
+      return `<path data-e="${k}" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}" stroke="var(${KC[kind([x,y])]})" stroke-width="${(1+7*Math.sqrt(v/mxE)).toFixed(1)}" opacity="${v>1?.55:.28}"/>`}).join('')+
+    order.map(c=>{const p=at[c],r=n[c]?3+(small?8:15)*Math.sqrt(n[c]/mx):2,left=Math.cos(p.a)<0,d=(small?11:19),deg=p.a*180/Math.PI+(left?180:0);
+      return `<g data-c="${c}" tabindex="0" role="button" aria-label="${esc(C[c][0])}: ${n[c]||0} papers"><circle cx="${p.x}" cy="${p.y}" r="${Math.max(r,11)}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="var(${n[c]?'--ink2':'--dot'})" stroke="var(--bg)" stroke-width="1.5"/><text transform="translate(${m+(R+d)*Math.cos(p.a)} ${m+(R+d)*Math.sin(p.a)}) rotate(${deg.toFixed(1)})" text-anchor="${left?'end':'start'}" dy=".35em" style="font-size:${small?10.5:13}px;${st.country===c?'font-weight:700':''}">${esc(small?c:C[c][0])}</text></g>`}).join('');
+  focus(st.country);profile(s,n);
+}
+function focus(c){const el=$('csvg');el.classList.toggle('focus',!!c);const near=partners[c]||{};
+  el.querySelectorAll('path').forEach(p=>p.classList.toggle('on',p.dataset.e.split('|').includes(c)));el.querySelectorAll('g').forEach(g=>g.classList.toggle('on',g.dataset.c===c||g.dataset.c in near))}
+const countryTag=([c,v])=>`<button type="button" data-k="${c}">${esc(C[c][0])}${v?` (${v})`:''}</button>`;
+function profile(s,n){
+  const c=st.country,el=$('profile');
+  if(!c){
+    const intl=s.filter(p=>p.countries.length>1),k=[0,0,0];intl.forEach(p=>k[kind(p.countries)]++);
+    const near=Object.keys(C).filter(x=>n[x]&&south(x)).sort((a,b)=>C[a][0].localeCompare(C[b][0]));
+    el.innerHTML=`<h3>${intl.length.toLocaleString('en')} of ${s.length.toLocaleString('en')} papers cross a border</h3><p>${intl.length?`${Math.round(pct(k[0],intl.length))}% link countries within the Global North, ${Math.round(pct(k[1],intl.length))}% link North and South, and ${Math.round(pct(k[2],intl.length))}% link countries within the Global South.`:'No international papers match the filters.'}</p>
+    ${near.length?`<h4>Find research from the Global South</h4><div class="tags">${near.map(x=>countryTag([x])).join('')}</div>`:''}`;return}
+  const h=s.filter(p=>p.countries.includes(c)),pr=Object.entries(partners[c]||{}).sort((a,b)=>b[1]-a[1]),ys=h.map(p=>p.year),intl=h.filter(p=>p.countries.length>1).length,
+    ins=topOf(h.flatMap(p=>[...new Set(p.people.flatMap(a=>a[1]))]).filter(j=>I[j][1]===c).map(j=>I[j][0]),5),
+    local=h.length;
+  const region=Object.keys(C).filter(x=>x!==c&&C[x][2]===C[c][2]&&n[x]).sort((a,b)=>C[a][0].localeCompare(C[b][0])).map(x=>[x]);
+  el.innerHTML=`<button type="button" class="t" data-k="">← All countries</button><h3 style="margin-top:8px">${esc(C[c][0])}</h3>
+  <p>${h.length?`${h.length} ${h.length===1?'paper':'papers'}, ${Math.min(...ys)===Math.max(...ys)?'in '+ys[0]:'from '+Math.min(...ys)+' to '+Math.max(...ys)}. ${intl} written with other countries.`:'No papers match the filters.'}</p>
+  ${pr.length?`<h4>Works with</h4><div class="tags">${pr.slice(0,10).map(countryTag).join('')}</div>`:''}
+  ${local?`<p style="margin-top:14px"><button type="button" class="btn" data-go="authors">See the people behind these papers</button></p>`:''}
+  ${h.length?`<h4>Topics</h4><div class="tags">${topOf(h.flatMap(p=>p.tops),6).map(topicTag).join('')}</div><h4>Institutions</h4><p>${ins.map(x=>esc(x[0])).join('; ')}</p>`:''}
+  ${region.length?`<h4>Nearby: ${esc(C[c][2])}</h4><div class="tags">${region.map(countryTag).join('')}</div>`:''}`;
+}
+function pickCountry(c){st.country=st.country===c?'':c;st.paper=-1;apply()}
+function pressable(el,sel,fn){el.addEventListener('click',e=>{const b=e.target.closest(sel);if(b)fn(b)});el.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest(sel);if(b&&b.tagName!=='BUTTON'){e.preventDefault();fn(b)}})}
+pressable($('csvg'),'[data-c]',b=>pickCountry(b.dataset.c));pressable($('regions'),'[data-k]',b=>{pickCountry(b.dataset.k);$('countries').scrollIntoView()});
+$('profile').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){$(b.dataset.go).scrollIntoView();return}if('k' in b.dataset){st.country=b.dataset.k}else{st.topic=b.dataset.topic}st.paper=-1;apply()});
+$('csvg').addEventListener('pointermove',e=>{const g=e.target.closest('[data-c]'),l=e.target.closest('[data-e]');
+  if(g){const c=g.dataset.c;if(!st.country)focus(c);tip(`${esc(C[c][0])}<small>${g.getAttribute('aria-label').split(': ').pop()}, ${Object.keys(partners[c]||{}).length} partner countries</small>`,e.clientX,e.clientY)}
+  else{if(!st.country)focus('');if(l){const [a,b]=l.dataset.e.split('|');tip(`<b>${partners[a][b]}</b> joint ${partners[a][b]===1?'paper':'papers'}<small>${esc(C[a][0])} and ${esc(C[b][0])}</small>`,e.clientX,e.clientY)}else tip()}});
+$('csvg').addEventListener('pointerleave',()=>{focus(st.country);tip()});
+
+let mixData=[];
+function mix(){
+  const el=$('mix'),w=el.clientWidth,h=el.clientHeight;if(!w||!P.length)return;
+  const s=subset('year country').filter(p=>p.countries.length),per=[];for(let y=Y0;y<=Y1;y+=5)per.push([y,Math.min(y+4,Y1)]);
+  mixData=per.map(([a,b])=>{const q=s.filter(p=>p.year>=a&&p.year<=b),k=[0,0,0];q.forEach(p=>{if(p.countries.length>1)k[kind(p.countries)]++});return {a,b,n:q.length,k}});
+  const tot=mixData.map(d=>pct(d.k[0]+d.k[1]+d.k[2],d.n)),mx=Math.max(20,Math.ceil(Math.max(...tot)/10)*10),l=38,t=18,b=h-26,Y=v=>b-(b-t)*v/mx,bw=(w-l)/per.length,cw=Math.min(24,bw*.6),step=mx>50?20:10;
+  let g='';for(let v=0;v<=mx;v+=step)g+=`<line x1="${l}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'var(--line)':'var(--axis)'}"/><text x="${l-7}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+  $('msvg').innerHTML=g+mixData.map((d,i)=>{let base=0;const x=l+(i+.5)*bw;return `<g data-i="${i}"><rect x="${x-bw/2}" y="${t}" width="${bw}" height="${b-t}" fill="transparent"/>`+d.k.map((v,j)=>{const q=pct(v,d.n),y=Y(base+q),hh=Y(base)-y;base+=q;return v?`<rect x="${x-cw/2}" y="${y}" width="${cw}" height="${Math.max(1,hh-2)}" rx="2" fill="var(${KC[j]})"/>`:''}).join('')+
+    (d.n?`<text x="${x}" y="${Y(tot[i])-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${Math.round(tot[i])}%</text>`:'')+`<text x="${x}" y="${b+18}" text-anchor="middle">${w<480?`’${String(d.a).slice(2)}`:d.a}–${String(d.b).slice(2)}</text></g>`}).join('');
+}
+$('mix').addEventListener('pointermove',e=>{const g=e.target.closest('[data-i]');if(!g)return tip();const d=mixData[g.dataset.i];tip(`<b>${d.k[0]+d.k[1]+d.k[2]}</b> of ${d.n} papers are international<small>${d.k.map((v,j)=>`${KIND[j]}: ${v}`).join('<br>')}</small>`,e.clientX,e.clientY)});
+$('mix').addEventListener('pointerleave',()=>tip());
+
+function regions(){
+  const n={};P.forEach(p=>p.countries.forEach(c=>n[c]=(n[c]||0)+1));
+  $('regions').innerHTML=REG.map(r=>{const y=Object.keys(C).filter(c=>C[c][2]===r).sort((a,b)=>C[a][0].localeCompare(C[b][0])),x=D.absent.filter(a=>a[1]===r);
+    return `<span>${esc(r)} <span>${y.length} of ${y.length+x.length}</span></span><div>${y.map(c=>`<i class="y" tabindex="0" role="button" data-k="${c}" data-t="${esc(C[c][0])}|${n[c]} ${n[c]===1?'paper':'papers'}" aria-label="${esc(C[c][0])}: ${n[c]} papers"></i>`).join('')}${x.map(a=>`<i role="img" data-t="${esc(a[0])}|No ISMIR papers yet" aria-label="${esc(a[0])}: no papers yet"></i>`).join('')}</div>`}).join('');
+}
+$('regions').addEventListener('pointermove',e=>{const t=e.target.dataset.t;if(!t)return tip();const [a,b]=t.split('|');tip(`${esc(a)}<small>${b}</small>`,e.clientX,e.clientY)});
+$('regions').addEventListener('pointerleave',()=>tip());
+function headline(){
+  const q=(a,b)=>{const s=P.filter(p=>p.year>=a&&p.year<=b&&p.countries.length>1);return Math.round(pct(s.filter(p=>kind(p.countries)===1).length,s.length))},now=q(Y1-1,Y1),old=q(Y0,Y1-2);
+  $('hC').textContent=`${now}% of international papers in ${Y1-1}–${String(Y1).slice(2)} link the Global North and South, ${now>old?'up from':'compared with'} ${old}% before`;
+}
+
+/* ---------- authors ---------- */
+const byName=(a,b)=>AU[a].name.localeCompare(AU[b].name);
+/* everyone in the selection, by country and in alphabetical order: no ranking and nobody left out */
+function directory(s,n,what){
+  const q=fold($('who').value.trim()),last=new Map(),by=new Map();s.forEach(p=>p.au.forEach(a=>last.set(a,Math.max(last.get(a)||0,p.year))));
+  const all=[...n.keys()].filter(a=>!q||q.split(/\s+/).every(w=>fold(AU[a].name).includes(w)));
+  all.forEach(a=>new Set(AU[a].c||['']).forEach(c=>{if(!by.has(c))by.set(c,[]);by.get(c).push(a)}));
+  const name=c=>c?C[c][0]:'Country not given',keys=[...by.keys()].sort((a,b)=>(b===st.country&&!!b)-(a===st.country&&!!a)||!a-!b||name(a).localeCompare(name(b)));
+  $('hA').textContent=`People${what?': '+what:' in ISMIR'}`;
+  $('pA').textContent=`All ${n.size.toLocaleString('en')} authors of the ${s.length.toLocaleString('en')} papers that match, by the country where they last worked. The year is their latest matching paper. Select a person to see who they work with.`;
+  $('dir').innerHTML=keys.map(c=>{const l=by.get(c),open=all.length<=40||c===st.country&&!!c;
+    return `<details data-c="${c}"${open?' open':''}><summary>${esc(name(c))} <span>${l.length}</span></summary><div class="tags">${open?names(l,last):''}</div></details>`}).join('')||'<p>Nobody matches. Try another spelling or reset the filters.</p>';
+  directory.by=by;directory.last=last;
+}
+const names=(l,last)=>l.sort(byName).map(a=>`<button type="button" data-a="${a}">${esc(AU[a].name)} <span>${last.get(a)}</span></button>`).join('');
+$('dir').addEventListener('toggle',e=>{const d=e.target,t=d.querySelector('.tags');if(d.open&&!t.childElementCount)t.innerHTML=names(directory.by.get(d.dataset.c),directory.last)},true);
+$('who').addEventListener('input',()=>authors());
+$('authors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='allP')st.author=-1;else if(b.dataset.a)st.author=+b.dataset.a;else return;st.paper=-1;apply();$('authors').scrollIntoView()});
+let net={near:{}};
+function authors(){
+  if(!P.length)return;
+  const s=subset(),n=new Map(),what=[topicName(st.topic),st.country&&C[st.country][0]].filter(Boolean).join(', ');s.forEach(p=>p.au.forEach(a=>n.set(a,(n.get(a)||0)+1)));
+  $('people').hidden=st.author>=0;$('ego').hidden=st.author<0;
+  if(st.author<0){directory(s,n,what);return}
+  const el=$('asvg'),{width:w,height:h}=el.getBoundingClientRect();if(!w)return;
+  const ids=[...n].sort((a,b)=>(b[0]===st.author)-(a[0]===st.author)||b[1]-a[1]||AU[a[0]].name.localeCompare(AU[b[0]].name)).map(x=>x[0]),ix=new Map(ids.map((a,i)=>[a,i])),e=new Map();
+  s.forEach(p=>{const a=p.au.filter(x=>ix.has(x)).sort((x,y)=>x-y);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const k=a[i]+'|'+a[j];e.set(k,(e.get(k)||0)+1)}});
+  const mx=Math.max(1,...ids.map(a=>n.get(a))),r=a=>4+(w<560?9:15)*Math.sqrt(n.get(a)/mx);
+  const N=ids.map((a,i)=>({a,r:r(a),x:w/2+Math.sqrt(i+.5)*w/2/Math.sqrt(ids.length)*.8*Math.cos(i*2.4),y:h/2+Math.sqrt(i+.5)*h/2/Math.sqrt(ids.length)*.8*Math.sin(i*2.4)}));
+  const L=[...e].map(([k,v])=>{const [a,b]=k.split('|').map(Number);return {k,v,a:N[ix.get(a)],b:N[ix.get(b)]}}),K=100;
+  /* spring layout on a square, then stretched to the frame, then overlaps are pushed apart */
+  N.forEach((p,i)=>{p.x=K*Math.sqrt(i+.5)*Math.cos(i*2.4);p.y=K*Math.sqrt(i+.5)*Math.sin(i*2.4)});
+  for(let t=0;t<320;t++){const cool=K*.6*(1-t/320)+.5;N.forEach(p=>{p.dx=-p.x*.55;p.dy=-p.y*.55});
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j],dx=p.x-q.x||.1,dy=p.y-q.y||.1,f=K*K/(dx*dx+dy*dy+1);p.dx+=dx*f;p.dy+=dy*f;q.dx-=dx*f;q.dy-=dy*f}
+    L.forEach(({a,b,v})=>{const dx=b.x-a.x,dy=b.y-a.y,f=Math.hypot(dx,dy)/K*Math.min(2,.5+v*.15);a.dx+=dx*f;a.dy+=dy*f;b.dx-=dx*f;b.dy-=dy*f});
+    N.forEach(p=>{const d=Math.hypot(p.dx,p.dy)||1,m=Math.min(d*.1,cool)/d;p.x+=p.dx*m;p.y+=p.dy*m})}
+  const px=w<560?44:80,py=34,fit=(k,lo,hi)=>{const v=N.map(p=>p[k]),a=Math.min(...v),b=Math.max(...v);const o=[...N].sort((p,q)=>p[k]-q[k]),m=Math.max(1,N.length-1);o.forEach((p,i)=>p[k]=b-a<1?(lo+hi)/2:lo+(.4*(p[k]-a)/(b-a)+.6*i/m)*(hi-lo))};
+  fit('x',px,w-px);fit('y',py,h-py-8);
+  for(let t=0;t<60;t++)for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j],dx=p.x-q.x||.1,dy=p.y-q.y||.1,d=Math.hypot(dx,dy),o=p.r+q.r+(w<560?12:24)-d;if(o>0){const f=o/d*.25;p.x+=dx*f;p.y+=dy*f;q.x-=dx*f;q.y-=dy*f}}
+  N.forEach(p=>{p.x=Math.max(p.r+4,Math.min(w-p.r-4,p.x));p.y=Math.max(p.r+4,Math.min(h-p.r-20,p.y))});
+  net.near={};L.forEach(l=>{(net.near[l.a.a]??=new Map()).set(l.b.a,l.v);(net.near[l.b.a]??=new Map()).set(l.a.a,l.v)});net.n=n;
+  const boxes=N.map(p=>[p.x-p.r,p.y-p.r,p.x+p.r,p.y+p.r]),ctx=cx;ctx.save();ctx.font='13px system-ui,-apple-system,"Segoe UI",sans-serif';
+  const label=N.map((p,i)=>{const t=AU[p.a].name,tw=ctx.measureText(t).width/2,mid=Math.max(tw+4,Math.min(w-tw-4,p.x));
+    for(const [x,y] of [[mid,p.y+p.r+12],[mid,p.y-p.r-8],[p.x+p.r+tw+5,p.y],[p.x-p.r-tw-5,p.y]]){const b=[x-tw,y-8,x+tw,y+7];if(b[0]>0&&b[2]<w&&b[1]>0&&b[3]<h&&!boxes.some((q,j)=>j!==i&&b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])){boxes.push(b);return [x,y,t]}}return null});ctx.restore();
+  el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  el.innerHTML=L.map(l=>`<line data-e="${l.k}" x1="${l.a.x.toFixed(1)}" y1="${l.a.y.toFixed(1)}" x2="${l.b.x.toFixed(1)}" y2="${l.b.y.toFixed(1)}" stroke-width="${Math.min(9,1+Math.sqrt(l.v-1)*1.6).toFixed(1)}"/>`).join('')+
+    N.map((p,i)=>{const c=AU[p.a].c,col=!c?'--dot':south(c[0])?'--s2':'--s1';return `<g data-a="${p.a}" tabindex="0" role="button" aria-label="${esc(AU[p.a].name)}: ${n.get(p.a)} papers"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${Math.max(12,p.r)}" fill="transparent"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="var(${col})" stroke="var(--bg)" stroke-width="2"/>${label[i]?`<text x="${label[i][0].toFixed(1)}" y="${label[i][1].toFixed(1)}" text-anchor="middle" dy=".35em" style="font-size:13px;${p.a===st.author?'font-weight:700':''}">${esc(label[i][2])}</text>`:''}</g>`}).join('');
+  const me=AU[st.author].name,k=n.size-1;
+  $('hA').textContent=k>0?`${me} and co-authors`:me;
+  $('pA').innerHTML=`<button type="button" class="t" id="allP">← Everyone${what?': '+esc(what):''}</button><br>${n.get(st.author)||0} matching ${n.get(st.author)===1?'paper':'papers'} with ${Math.max(0,k)} ${k===1?'co-author':'co-authors'}. A line joins people who wrote one of these papers together, and a thicker line means more papers. Select someone to see their co-authors.`;
+  $('co').innerHTML=ids.filter(a=>a!==st.author).sort(byName).map(a=>authorTag([a,n.get(a)])).join('');
+}
+pressable($('asvg'),'[data-a]',b=>{const a=+b.dataset.a;st.author=st.author===a?-1:a;st.paper=-1;apply()});
+$('asvg').addEventListener('pointermove',e=>{const g=e.target.closest('[data-a]'),el=$('asvg');el.classList.toggle('focus',!!g);if(!g)return tip();
+  const a=+g.dataset.a,near=net.near[a]||new Map();el.querySelectorAll('g').forEach(x=>x.classList.toggle('on',+x.dataset.a===a||near.has(+x.dataset.a)));el.querySelectorAll('line').forEach(x=>x.classList.toggle('on',x.dataset.e.split('|').map(Number).includes(a)));
+  const c=AU[a].c;tip(`${esc(AU[a].name)}<small>${net.n.get(a)} matching ${net.n.get(a)===1?'paper':'papers'}${c?` · last affiliation in ${esc(C[c[0]][0])}`:''}</small>`,e.clientX,e.clientY)});
+$('asvg').addEventListener('pointerleave',()=>{$('asvg').classList.remove('focus');tip()});
+
+/* ---------- state ---------- */
+function legend(){
+  const k=(c,t)=>`<span class="key"><i style="background:var(${c})"></i>${t}</span>`,none=k('--dot','Not given');
+  $('modes').innerHTML=MODES.map(([m,t])=>`<button type="button" data-m="${m}" aria-pressed="${st.mode===m}">${t}</button>`).join('');
+  $('legend').innerHTML={year:`${Y0}<span class="ramp"></span>${Y1}`,
+    econ:k('--s1',ECON[0])+k('--s2',ECON[1])+k('--s3',ECON[2])+none+'<span>First author’s first institution</span>',
+    type:TYPES.map((t,i)=>k('--s'+(i+1),TYPE_NAME[t])).join('')+none+'<span>First author’s first institution</span>'}[st.mode];
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){st.mode=b.dataset.m;legend();draw();hash()}});
+const dirty=()=>st.q||st.topic!==''||st.country||st.type||st.author>=0||st.from>Y0||st.to<Y1||st.paper>=0;
+function hash(){const h=new URLSearchParams();for(const k of ['q','topic','country','type'])if(st[k]!=='')h.set(k,st[k]);
+  if(st.author>=0)h.set('author',AU[st.author].name);if(st.from>Y0||st.to<Y1)h.set('years',st.from+'-'+st.to);if(st.mode!=='year')h.set('colour',st.mode);if(st.paper>=0)h.set('paper',P[st.paper].doi.split('.').pop());
+  history.replaceState(null,'',h.size?'#'+h:location.pathname+location.search)}
+function unhash(){
+  if(/^#(topics|countries|authors)$/.test(location.hash))return;
+  const h=new URLSearchParams(location.hash.slice(1));st.q=h.get('q')||'';st.topic=okTopic(h.get('topic'))?h.get('topic'):'';st.country=C[h.get('country')]?h.get('country'):'';
+  st.type=TYPES.includes(h.get('type'))?h.get('type'):'';st.author=h.get('author')?AU.findIndex(a=>a.name===h.get('author')):-1;const y=(h.get('years')||'').match(/^(\d{4})-(\d{4})$/);st.from=y?Math.max(Y0,+y[1]):Y0;st.to=y?Math.min(Y1,+y[2]):Y1;
+  st.mode=MODES.some(m=>m[0]===h.get('colour'))?h.get('colour'):'year';st.paper=h.get('paper')?P.findIndex(p=>p.doi.endsWith('.'+h.get('paper'))):-1}
+function apply(){
+  hits=subset();shown=60;if($('q').value!==st.q)$('q').value=st.q;$('fTopic').value=st.topic;$('fCountry').value=st.country;$('fType').value=st.type;
+  $('count').innerHTML=`<b>${hits.length.toLocaleString('en')}</b> ${hits.length===1?'paper':'papers'}`;$('reset').disabled=!dirty();$('csv').disabled=!hits.length;
+  legend();list();detail();draw();years();heat();trend();mix();countries();authors();hash();
+  const c=$('chip');c.hidden=st.author<0;if(st.author>=0)c.textContent=`${AU[st.author].name} ×`;c.setAttribute('aria-label','Remove author filter');
+}
+let wait;$('q').addEventListener('input',e=>{clearTimeout(wait);wait=setTimeout(()=>{st.q=e.target.value;st.paper=-1;apply()},140)});
+for(const [id,k] of [['fTopic','topic'],['fCountry','country'],['fType','type']])$(id).addEventListener('change',e=>{st[k]=e.target.value;st.paper=-1;apply()});
+$('reset').addEventListener('click',()=>{Object.assign(st,{q:'',topic:'',country:'',type:'',author:-1,from:Y0,to:Y1,paper:-1});view={k:1,x:0,y:0};apply()});
+$('chip').addEventListener('click',()=>{st.author=-1;st.paper=-1;apply()});
+$('csv').addEventListener('click',()=>{
+  const q=s=>{s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const out=[['Year','Title','Authors','Institutions','Countries','Topics','DOI','Abstract'],...hits.map(p=>[p.year,p.title,p.people.map(a=>a[0]).join('; '),[...new Set(p.people.flatMap(a=>a[1]))].map(j=>I[j][0]).join('; '),p.countries.map(c=>C[c][0]).join('; '),p.tops.map(t=>T[t]).join('; '),'https://doi.org/'+p.doi,ABS?.[p.i]||''])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='ismir_viz_papers.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)});
+addEventListener('hashchange',()=>{unhash();apply()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&st.paper>=0)open_(-1)});
+function size(){const b=$('map').getBoundingClientRect(),dpr=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*dpr;cv.height=H*dpr;draw();years();trend();mix();countries();authors()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{readColours();draw();heat()});
+
+load().then(()=>{
+  readColours();xr=Math.max(...P.map(p=>p.x));yr=1-Math.min(...P.map(p=>p.y));
+  /* a topic's label goes where its papers are densest; "dense" is the share of them found there */
+  centres=T.map((_,t)=>{const a=P.filter(p=>p.topic===t);let best=[],R=.075;a.forEach(p=>{const n=a.filter(q=>(p.x-q.x)**2+(p.y-q.y)**2<R*R);if(n.length>best.length)best=n});
+    const m=k=>best.reduce((v,p)=>v+p[k],0)/best.length;return {t,n:a.length,dense:best.length/a.length,x:m('x'),y:m('y')}});
+  unhash();headline();regions();
+  /* the topic headline describes the whole collection, so work it out before any filter from the link applies */
+  const keep={...st};Object.assign(st,{q:'',topic:'',country:'',type:'',author:-1,from:Y0,to:Y1});heat();Object.assign(st,keep);
+  apply();const ro=new ResizeObserver(size);ro.observe($('map'));ro.observe($('trend'));
+}).catch(e=>{console.error(e);$('explore').innerHTML='<p id="fail"></p>';$('fail').textContent=location.protocol==='file:'?'Open this page through a web server: run “python3 -m http.server” in this folder.':'The paper data could not be loaded. Reload to try again.'});
+}
+</script>
+</body>
+</html>
